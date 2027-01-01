@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QQ三国价格记录系统</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=20260624-demo-fixes">
+</head>
+<body>
+    <div class="container">
+        <h1>⚔️ QQ三国价格记录系统</h1>
+        <div id="demoModeBanner" class="demo-mode-banner">
+            当前为只读 Demo：查询、计算和 OCR 可正常体验，录入、删除及后台保存不会修改数据。
+        </div>
+
+        <div class="page-tabs">
+            <button id="tabEquipment" class="btn-secondary active" onclick="switchPage('equipment')">装备</button>
+            <button id="tabYuanshen" class="btn-secondary" onclick="switchPage('yuanshen')">元神</button>
+            <button id="tabLingpo" class="btn-secondary" onclick="switchPage('lingpo')">灵魄</button>
+            <button id="tabAoyi" class="btn-secondary" onclick="switchPage('aoyi')">奥义</button>
+            <button id="tabLingshou" class="btn-secondary" onclick="switchPage('lingshou')">灵兽</button>
+            <button id="tabLingzhu" class="btn-secondary" onclick="switchPage('lingzhu')">灵珠</button>
+            <button id="tabOtherItems" class="btn-secondary" onclick="switchPage('otherItems')">物品</button>
+            <button id="tabPartners" class="btn-secondary" onclick="switchPage('partners')">子女</button>
+            <button id="tabPurchases" class="btn-secondary" onclick="switchPage('purchases')">已购买</button>
+            <button id="tabOptions" class="btn-secondary" onclick="switchPage('options')">后台</button>
+        </div>
+
+        <div id="pageEquipment" class="page active">
+        <!-- 录入装备价格 -->
+        <div class="card">
+            <h2>📝 录入装备价格</h2>
+            <div class="equipment-ocr-panel" id="equipmentOcrPanel">
+                <div class="equipment-ocr-header">
+                    <div>
+                        <strong>截图识别导入</strong>
+                        <span>上传或粘贴装备截图，确认后填入下方表单</span>
+                    </div>
+                    <div class="btn-group compact">
+                        <label class="btn-secondary file-button" for="equipmentOcrImage">选择图片</label>
+                        <input type="file" id="equipmentOcrImage" accept="image/*" hidden>
+                        <button type="button" id="equipmentOcrRun" class="btn-primary">识别截图</button>
+                    </div>
+                </div>
+                <div class="equipment-ocr-body">
+                    <div class="equipment-ocr-preview">
+                        <img id="equipmentOcrPreview" alt="">
+                        <div id="equipmentOcrPlaceholder">可直接在页面粘贴截图</div>
+                    </div>
+                    <div class="equipment-ocr-result">
+                        <div id="equipmentOcrFields" class="equipment-ocr-fields"></div>
+                        <textarea id="equipmentOcrRawText" readonly placeholder="识别原文会显示在这里"></textarea>
+                        <div class="btn-group compact">
+                            <button type="button" id="equipmentOcrApply" class="btn-secondary" disabled>确认填入表单</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="equipmentOcrMessage" class="message"></div>
+            </div>
+            <form id="addForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>装备名称</label>
+                        <div class="autocomplete">
+                            <div class="autocomplete-input">
+                                <input type="text" id="addName" placeholder="输入或选择装备名称" autocomplete="off" required>
+                                <button type="button" id="addNameToggle" class="autocomplete-toggle">⌄</button>
+                            </div>
+                            <div id="addNameOptions" class="autocomplete-list"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>等级</label>
+                        <select id="addLevel" required>
+                            <option value="">选择等级</option>
+                            <option value="100">100</option>
+                            <option value="120">120</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>职业</label>
+                        <select id="addJob" required>
+                            <option value="">选择职业</option>
+                            <option value="剑侍">剑侍</option>
+                            <option value="游侠">游侠</option>
+                            <option value="仙术">仙术</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>部位</label>
+                        <select id="addPart" required>
+                            <option value="">选择部位</option>
+                            <option value="武器">武器</option>
+                            <option value="头部">头部</option>
+                            <option value="上装">上装</option>
+                            <option value="手套">手套</option>
+                            <option value="下装">下装</option>
+                            <option value="鞋子">鞋子</option>
+                            <option value="面具">面具</option>
+                            <option value="首饰">首饰</option>
+                            <option value="翅膀">翅膀</option>
+                            <option value="符咒">符咒</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>品质</label>
+                        <select id="addQuality" required>
+                            <option value="">选择品质</option>
+                            <option value="橙色">橙色</option>
+                            <option value="绿色">绿色</option>
+                            <option value="黄色">黄色</option>
+                            <option value="红色">红色</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造</label>
+                        <select id="addRemodelType">
+                            <option value="">不选择</option>
+                            <option value="精致">精致</option>
+                            <option value="浑然">浑然</option>
+                            <option value="小鬼">小鬼</option>
+                            <option value="大鬼">大鬼</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addWeaponAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>物攻</label>
+                        <select id="addAttack">
+                            <option value="">选择物攻</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔攻 (可选)</label>
+                        <select id="addMagicAttack">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>武力 (可选)</label>
+                        <select id="addStrength">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>必伤 (可选)</label>
+                        <select id="addCrit">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>奋迅 (可选)</label>
+                        <select id="addSpeed">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>伤害强化 (可选)</label>
+                        <select id="addDamageBonus">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性 (可选)</label>
+                        <select id="addRemodelAttr">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性等级 (可选)</label>
+                        <select id="addRemodelAttrLevel">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象伤害 (可选)</label>
+                        <select id="addFourDamage">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addTopAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>魔防 (可选)</label>
+                        <select id="addTopMagicDefense">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>物防 (可选)</label>
+                        <select id="addTopPhysicalDefense">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>禁卫抗性等级 (可选)</label>
+                        <select id="addTopGuardResistLevel">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>物防强化 (可选)</label>
+                        <select id="addTopPhysicalDefenseBonus">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防强化 (可选)</label>
+                        <select id="addTopMagicDefenseBonus">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性 (可选)</label>
+                        <select id="addTopRemodelAttrLevel">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象 (可选)</label>
+                        <select id="addTopFourSymbol">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addHelmetAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>物防 (可选)</label>
+                        <select id="addHelmetPhysicalDefense">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防 (可选)</label>
+                        <select id="addHelmetMagicDefense">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>体质 (可选)</label>
+                        <select id="addHelmetConstitution">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>物防强化 (可选)</label>
+                        <select id="addHelmetPhysicalDefenseBonus">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防强化 (可选)</label>
+                        <select id="addHelmetMagicDefenseBonus">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性 (可选)</label>
+                        <select id="addHelmetRemodelAttr">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性等级 (可选)</label>
+                        <select id="addHelmetRemodelAttrLevel">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象 (可选)</label>
+                        <select id="addHelmetFourSymbol">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addGloveAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>武力 (可选)</label>
+                        <select id="addGloveStrength">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>奋迅抗性等级 (可选)</label>
+                        <select id="addGloveSpeedResistLevel">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>伤害强化 (可选)</label>
+                        <select id="addGloveDamageBonus">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性 (可选)</label>
+                        <select id="addGloveCritDamageLevel">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象 (可选)</label>
+                        <select id="addGloveFourSymbol">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addBottomAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>物防 (可选)</label>
+                        <select id="addBottomPhysicalDefense">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防 (可选)</label>
+                        <select id="addBottomMagicDefense">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>体质 (可选)</label>
+                        <select id="addBottomConstitution">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>物防强化 (可选)</label>
+                        <select id="addBottomPhysicalDefenseBonus">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防强化 (可选)</label>
+                        <select id="addBottomMagicDefenseBonus">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性 (可选)</label>
+                        <select id="addBottomFairySpellLevel">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象 (可选)</label>
+                        <select id="addBottomFourSymbol">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addShoeAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>速度 (可选)</label>
+                        <input type="number" id="addShoeSpeed" placeholder="请输入速度">
+                    </div>
+                    <div class="form-group">
+                        <label>跳跃 (可选)</label>
+                        <input type="number" id="addShoeJump" placeholder="请输入跳跃">
+                    </div>
+                    <div class="form-group">
+                        <label>回避 (可选)</label>
+                        <select id="addShoeEvasion">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性 (可选)</label>
+                        <select id="addShoeRemodelAttr">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性等级 (可选)</label>
+                        <select id="addShoeBindLevel">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象 (可选)</label>
+                        <select id="addShoeFourSymbol">
+                            <option value="">不选择</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addMaskAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>爆孔</label>
+                        <select id="addMaskExplosionHole">
+                            <option value="">不选择</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addAccessoryAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>武力</label>
+                        <select id="addAccessoryStrength">
+                            <option value="">选择武力</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>爆孔</label>
+                        <select id="addAccessoryExplosionHole">
+                            <option value="">不选择</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>速度</label>
+                        <select id="addAccessorySpeed">
+                            <option value="">不选择</option>
+                            <option value="1">有</option>
+                            <option value="0">无</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>跳跃</label>
+                        <select id="addAccessoryJump">
+                            <option value="">不选择</option>
+                            <option value="1">有</option>
+                            <option value="0">无</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addWingAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>爆孔</label>
+                        <select id="addWingExplosionHole">
+                            <option value="">不选择</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="addTalismanAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>爆孔</label>
+                        <select id="addTalismanExplosionHole">
+                            <option value="">不选择</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>注</label>
+                        <select id="addTalismanNote">
+                            <option value="">不选择</option>
+                            <option value="1">1注</option>
+                            <option value="2">2注</option>
+                            <option value="3">3注</option>
+                            <option value="4">4注</option>
+                            <option value="5">5注</option>
+                            <option value="6">6注</option>
+                        </select>
+                    </div>
+                </div>
+                <h3 class="subsection-title">附加属性（可选）</h3>
+                <div id="addExtraAttrs" class="equipment-extra-attrs"></div>
+                <div class="btn-group compact equipment-extra-actions">
+                    <button type="button" id="addExtraAttrRow" class="btn-secondary">添加附加属性</button>
+                    <button type="button" id="saveAddExtraOptions" class="btn-secondary">保存当前附加属性选项</button>
+                </div>
+                <div id="addExtraAttrOptionSources" class="extra-option-sources">
+                    <div class="form-group"><label>强化</label><select id="addEnhanceLevel"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>开孔</label><select id="addOpenHoles"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>孔状态</label><select id="addHoleStatus"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>声望</label><select id="addPrestige"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>旧声望</label><select id="addOldPrestige"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>镶嵌</label><select id="addInlay"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>铸造者</label><select id="addCreator"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>生命</label><select id="addLife"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>技能属性名</label><select id="addSkillAttrName"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>技能等级</label><select id="addSkillAttrLevel"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>日月如箭</label><select id="addRiyueSkillLevel"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>命中</label><select id="addBaseHit"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>智力</label><select id="addIntelligence"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>妖法抗性等级</label><select id="addYaoResistLevel"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>体力</label><select id="addStamina"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>灵活</label><select id="addAgility"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>血气增加</label><select id="addBloodBonus"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>玄力增加</label><select id="addXuanliBonus"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>改造命中</label><select id="addRemodelHit"><option value="">不选择</option></select></div>
+                    <div class="form-group"><label>宁神</label><select id="addNingshenLevel"><option value="">不选择</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>价格</label>
+                        <input type="text" id="addPrice" placeholder="输入价格" inputmode="numeric" maxlength="11" required>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn-primary">录入价格</button>
+                </div>
+            </form>
+            <div id="addMessage" class="message"></div>
+        </div>
+
+        <!-- 查询装备价格 -->
+        <div class="card">
+            <h2>🔍 查询装备价格</h2>
+            <form id="searchForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>装备名称</label>
+                        <div class="autocomplete">
+                            <div class="autocomplete-input">
+                                <input type="text" id="searchName" placeholder="输入或选择装备名称" autocomplete="off">
+                                <button type="button" id="searchNameToggle" class="autocomplete-toggle">⌄</button>
+                            </div>
+                            <div id="searchNameOptions" class="autocomplete-list"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>等级</label>
+                        <select id="searchLevel">
+                            <option value="">全部等级</option>
+                            <option value="100">100</option>
+                            <option value="120">120</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>职业</label>
+                        <select id="searchJob">
+                            <option value="">全部职业</option>
+                            <option value="剑侍">剑侍</option>
+                            <option value="游侠">游侠</option>
+                            <option value="仙术">仙术</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>部位</label>
+                        <select id="searchPart">
+                            <option value="">全部部位</option>
+                            <option value="武器">武器</option>
+                            <option value="头部">头部</option>
+                            <option value="上装">上装</option>
+                            <option value="手套">手套</option>
+                            <option value="下装">下装</option>
+                            <option value="鞋子">鞋子</option>
+                            <option value="面具">面具</option>
+                            <option value="首饰">首饰</option>
+                            <option value="翅膀">翅膀</option>
+                            <option value="符咒">符咒</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>品质</label>
+                        <select id="searchQuality">
+                            <option value="">全部品质</option>
+                            <option value="橙色">橙色</option>
+                            <option value="绿色">绿色</option>
+                            <option value="黄色">黄色</option>
+                            <option value="红色">红色</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造</label>
+                        <select id="searchRemodelType">
+                            <option value="">全部改造</option>
+                            <option value="精致">精致</option>
+                            <option value="浑然">浑然</option>
+                            <option value="小鬼">小鬼</option>
+                            <option value="大鬼">大鬼</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchWeaponAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>物攻</label>
+                        <select id="searchAttack">
+                            <option value="">全部物攻</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔攻</label>
+                        <select id="searchMagicAttack">
+                            <option value="">全部魔攻</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>武力</label>
+                        <select id="searchStrength">
+                            <option value="">全部武力</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>必伤</label>
+                        <select id="searchCrit">
+                            <option value="">全部必伤</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>奋迅</label>
+                        <select id="searchSpeed">
+                            <option value="">全部奋迅</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>伤害强化</label>
+                        <select id="searchDamageBonus">
+                            <option value="">全部伤害强化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性</label>
+                        <select id="searchRemodelAttr">
+                            <option value="">全部改造属性</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性等级</label>
+                        <select id="searchRemodelAttrLevel">
+                            <option value="">全部改造属性等级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象伤害</label>
+                        <select id="searchFourDamage">
+                            <option value="">全部四象伤害</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchTopAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>魔防</label>
+                        <select id="searchTopMagicDefense">
+                            <option value="">全部魔防</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>物防</label>
+                        <select id="searchTopPhysicalDefense">
+                            <option value="">全部物防</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>禁卫抗性等级</label>
+                        <select id="searchTopGuardResistLevel">
+                            <option value="">全部禁卫抗性等级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>物防强化</label>
+                        <select id="searchTopPhysicalDefenseBonus">
+                            <option value="">全部物防强化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防强化</label>
+                        <select id="searchTopMagicDefenseBonus">
+                            <option value="">全部魔防强化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性</label>
+                        <select id="searchTopRemodelAttrLevel">
+                            <option value="">全部改造属性</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象</label>
+                        <select id="searchTopFourSymbol">
+                            <option value="">全部四象</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchHelmetAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>物防</label>
+                        <select id="searchHelmetPhysicalDefense">
+                            <option value="">全部物防</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防</label>
+                        <select id="searchHelmetMagicDefense">
+                            <option value="">全部魔防</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>体质</label>
+                        <select id="searchHelmetConstitution">
+                            <option value="">全部体质</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>物防强化</label>
+                        <select id="searchHelmetPhysicalDefenseBonus">
+                            <option value="">全部物防强化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防强化</label>
+                        <select id="searchHelmetMagicDefenseBonus">
+                            <option value="">全部魔防强化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性</label>
+                        <select id="searchHelmetRemodelAttr">
+                            <option value="">全部改造属性</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性等级</label>
+                        <select id="searchHelmetRemodelAttrLevel">
+                            <option value="">全部改造属性等级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象</label>
+                        <select id="searchHelmetFourSymbol">
+                            <option value="">全部四象</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchGloveAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>武力</label>
+                        <select id="searchGloveStrength">
+                            <option value="">全部武力</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>奋迅抗性等级</label>
+                        <select id="searchGloveSpeedResistLevel">
+                            <option value="">全部奋迅抗性等级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>伤害强化</label>
+                        <select id="searchGloveDamageBonus">
+                            <option value="">全部伤害强化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性</label>
+                        <select id="searchGloveCritDamageLevel">
+                            <option value="">全部改造属性</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象</label>
+                        <select id="searchGloveFourSymbol">
+                            <option value="">全部四象</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchBottomAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>物防</label>
+                        <select id="searchBottomPhysicalDefense">
+                            <option value="">全部物防</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防</label>
+                        <select id="searchBottomMagicDefense">
+                            <option value="">全部魔防</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>体质</label>
+                        <select id="searchBottomConstitution">
+                            <option value="">全部体质</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>物防强化</label>
+                        <select id="searchBottomPhysicalDefenseBonus">
+                            <option value="">全部物防强化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>魔防强化</label>
+                        <select id="searchBottomMagicDefenseBonus">
+                            <option value="">全部魔防强化</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性</label>
+                        <select id="searchBottomFairySpellLevel">
+                            <option value="">全部改造属性</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象</label>
+                        <select id="searchBottomFourSymbol">
+                            <option value="">全部四象</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchShoeAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>速度</label>
+                        <input type="number" id="searchShoeSpeed" placeholder="请输入速度">
+                    </div>
+                    <div class="form-group">
+                        <label>跳跃</label>
+                        <input type="number" id="searchShoeJump" placeholder="请输入跳跃">
+                    </div>
+                    <div class="form-group">
+                        <label>回避</label>
+                        <select id="searchShoeEvasion">
+                            <option value="">全部回避</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性</label>
+                        <select id="searchShoeRemodelAttr">
+                            <option value="">全部改造属性</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>改造属性等级</label>
+                        <select id="searchShoeBindLevel">
+                            <option value="">全部改造属性等级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>四象</label>
+                        <select id="searchShoeFourSymbol">
+                            <option value="">全部四象</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchMaskAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>爆孔</label>
+                        <select id="searchMaskExplosionHole">
+                            <option value="">全部</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchAccessoryAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>武力</label>
+                        <select id="searchAccessoryStrength">
+                            <option value="">全部武力</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>爆孔</label>
+                        <select id="searchAccessoryExplosionHole">
+                            <option value="">全部</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>速度</label>
+                        <select id="searchAccessorySpeed">
+                            <option value="">全部</option>
+                            <option value="1">有</option>
+                            <option value="0">无</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>跳跃</label>
+                        <select id="searchAccessoryJump">
+                            <option value="">全部</option>
+                            <option value="1">有</option>
+                            <option value="0">无</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchWingAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>爆孔</label>
+                        <select id="searchWingExplosionHole">
+                            <option value="">全部</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="searchTalismanAttrs" class="form-row-4 part-attrs">
+                    <div class="form-group">
+                        <label>爆孔</label>
+                        <select id="searchTalismanExplosionHole">
+                            <option value="">全部</option>
+                            <option value="1">是</option>
+                            <option value="0">否</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>注</label>
+                        <select id="searchTalismanNote">
+                            <option value="">全部</option>
+                            <option value="1">1注</option>
+                            <option value="2">2注</option>
+                            <option value="3">3注</option>
+                            <option value="4">4注</option>
+                            <option value="5">5注</option>
+                            <option value="6">6注</option>
+                        </select>
+                    </div>
+                </div>
+                <h3 class="subsection-title">附加属性（可选）</h3>
+                <div id="searchExtraAttrs" class="equipment-extra-attrs"></div>
+                <div class="btn-group compact equipment-extra-actions">
+                    <button type="button" id="searchExtraAttrRow" class="btn-secondary">添加附加属性</button>
+                    <button type="button" id="saveSearchExtraOptions" class="btn-secondary">保存当前附加属性选项</button>
+                </div>
+                <div id="searchExtraAttrOptionSources" class="extra-option-sources">
+                    <div class="form-group"><label>强化</label><select id="searchEnhanceLevel"><option value="">全部强化</option></select></div>
+                    <div class="form-group"><label>开孔</label><select id="searchOpenHoles"><option value="">全部开孔</option></select></div>
+                    <div class="form-group"><label>孔状态</label><select id="searchHoleStatus"><option value="">全部孔状态</option></select></div>
+                    <div class="form-group"><label>声望</label><select id="searchPrestige"><option value="">全部声望</option></select></div>
+                    <div class="form-group"><label>旧声望</label><select id="searchOldPrestige"><option value="">全部旧声望</option></select></div>
+                    <div class="form-group"><label>镶嵌</label><select id="searchInlay"><option value="">全部镶嵌</option></select></div>
+                    <div class="form-group"><label>铸造者</label><select id="searchCreator"><option value="">全部铸造者</option></select></div>
+                    <div class="form-group"><label>生命</label><select id="searchLife"><option value="">全部生命</option></select></div>
+                    <div class="form-group"><label>技能属性名</label><select id="searchSkillAttrName"><option value="">全部技能属性名</option></select></div>
+                    <div class="form-group"><label>技能等级</label><select id="searchSkillAttrLevel"><option value="">全部技能等级</option></select></div>
+                    <div class="form-group"><label>日月如箭</label><select id="searchRiyueSkillLevel"><option value="">全部日月如箭</option></select></div>
+                    <div class="form-group"><label>命中</label><select id="searchBaseHit"><option value="">全部命中</option></select></div>
+                    <div class="form-group"><label>智力</label><select id="searchIntelligence"><option value="">全部智力</option></select></div>
+                    <div class="form-group"><label>妖法抗性等级</label><select id="searchYaoResistLevel"><option value="">全部妖法抗性等级</option></select></div>
+                    <div class="form-group"><label>体力</label><select id="searchStamina"><option value="">全部体力</option></select></div>
+                    <div class="form-group"><label>灵活</label><select id="searchAgility"><option value="">全部灵活</option></select></div>
+                    <div class="form-group"><label>血气增加</label><select id="searchBloodBonus"><option value="">全部血气</option></select></div>
+                    <div class="form-group"><label>玄力增加</label><select id="searchXuanliBonus"><option value="">全部玄力</option></select></div>
+                    <div class="form-group"><label>改造命中</label><select id="searchRemodelHit"><option value="">全部改造命中</option></select></div>
+                    <div class="form-group"><label>宁神</label><select id="searchNingshenLevel"><option value="">全部宁神</option></select></div>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn-primary">查询</button>
+                </div>
+            </form>
+            <div id="searchLoading" class="loading">查询中</div>
+            <div id="searchResult" class="result-container">
+                <div class="empty-state">输入条件开始查询</div>
+            </div>
+        </div>
+        </div><!-- end pageEquipment -->
+
+        <div id="pageYuanshen" class="page">
+            <!-- 录入元神价格 -->
+            <div class="card">
+                <h2>📝 录入元神价格</h2>
+                <div class="equipment-ocr-panel" id="yuanshenOcrPanel">
+                    <div class="equipment-ocr-header">
+                        <div>
+                            <strong>截图识别导入</strong>
+                            <span>上传或粘贴元神详情截图，确认后填入下方表单</span>
+                        </div>
+                        <div class="btn-group compact">
+                            <select id="yuanshenOcrEngine">
+                                <option value="cnn">CNN测试</option>
+                                <option value="template">模板匹配</option>
+                            </select>
+                            <label class="btn-secondary file-button" for="yuanshenOcrImage">选择图片</label>
+                            <input type="file" id="yuanshenOcrImage" accept="image/*" hidden>
+                            <button type="button" id="yuanshenOcrRun" class="btn-primary">识别截图</button>
+                        </div>
+                    </div>
+                    <div class="equipment-ocr-body">
+                        <div class="equipment-ocr-preview">
+                            <img id="yuanshenOcrPreview" alt="">
+                            <div id="yuanshenOcrPlaceholder">可直接在元神页面粘贴截图</div>
+                        </div>
+                        <div class="equipment-ocr-result">
+                            <div id="yuanshenOcrFields" class="equipment-ocr-fields"></div>
+                            <textarea id="yuanshenOcrRawText" readonly placeholder="识别原文会显示在这里"></textarea>
+                            <div class="btn-group compact">
+                                <button type="button" id="yuanshenOcrApply" class="btn-secondary" disabled>确认填入表单</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="yuanshenOcrMessage" class="message"></div>
+                </div>
+                <form id="yuanshenAddForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>元神名称</label>
+                            <div class="autocomplete">
+                                <div class="autocomplete-input">
+                                    <input type="text" id="yuanshenAddName" placeholder="输入或选择元神名称" autocomplete="off" required>
+                                    <button type="button" id="yuanshenAddNameToggle" class="autocomplete-toggle">⌄</button>
+                                </div>
+                                <div id="yuanshenAddNameOptions" class="autocomplete-list"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>融合 (可选)</label>
+                            <input type="number" id="yuanshenAddFusion" placeholder="输入融合数值">
+                        </div>
+                        <div class="form-group">
+                            <label>价格</label>
+                            <input type="text" id="yuanshenAddPrice" placeholder="输入价格" inputmode="numeric" maxlength="11" required>
+                        </div>
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>物攻成长 (可选)</label>
+                            <select id="yuanshenAddPhysicalAttackGrowth">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>法攻成长 (可选)</label>
+                            <select id="yuanshenAddMagicAttackGrowth">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>物防成长 (可选)</label>
+                            <select id="yuanshenAddPhysicalDefenseGrowth">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>法防成长 (可选)</label>
+                            <select id="yuanshenAddMagicDefenseGrowth">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>攻配成长 (可选)</label>
+                            <select id="yuanshenAddAttackMatchGrowth">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>防配成长 (可选)</label>
+                            <select id="yuanshenAddDefenseMatchGrowth">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group skill-form-group">
+                            <label>技能 (至少1个，最多5个)</label>
+                            <div id="yuanshenAddSkills" class="skill-picker"></div>
+                            <div id="yuanshenAddSkillCount" class="field-hint">已选择 0/5</div>
+                        </div>
+                        <div class="form-group skill-form-group">
+                            <label>特技 (最多3个)</label>
+                            <div id="yuanshenAddSpecials" class="skill-picker"></div>
+                            <div id="yuanshenAddSpecialCount" class="field-hint">已选择 0/3</div>
+                        </div>
+                    </div>
+                    <h3 class="subsection-title">附加属性（可选）</h3>
+                    <div id="yuanshenAddExtraAttrs" class="equipment-extra-attrs"></div>
+                    <div class="btn-group compact equipment-extra-actions">
+                        <button type="button" id="yuanshenAddExtraAttrRow" class="btn-secondary">添加附加属性</button>
+                        <button type="button" id="saveYuanshenAddExtraOptions" class="btn-secondary">保存当前附加属性选项</button>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">录入价格</button>
+                    </div>
+                </form>
+                <div id="yuanshenAddMessage" class="message"></div>
+            </div>
+
+            <!-- 查询元神价格 -->
+            <div class="card">
+                <h2>🔍 查询元神价格</h2>
+                <form id="yuanshenSearchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>元神名称</label>
+                            <div class="autocomplete">
+                                <div class="autocomplete-input">
+                                    <input type="text" id="yuanshenSearchName" placeholder="输入或选择元神名称" autocomplete="off">
+                                    <button type="button" id="yuanshenSearchNameToggle" class="autocomplete-toggle">⌄</button>
+                                </div>
+                                <div id="yuanshenSearchNameOptions" class="autocomplete-list"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>融合</label>
+                            <input type="number" id="yuanshenSearchFusion" placeholder="融合数值">
+                        </div>
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>物攻成长</label>
+                            <select id="yuanshenSearchPhysicalAttackGrowth">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>法攻成长</label>
+                            <select id="yuanshenSearchMagicAttackGrowth">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>物防成长</label>
+                            <select id="yuanshenSearchPhysicalDefenseGrowth">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>法防成长</label>
+                            <select id="yuanshenSearchMagicDefenseGrowth">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>攻配成长</label>
+                            <select id="yuanshenSearchAttackMatchGrowth">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>防配成长</label>
+                            <select id="yuanshenSearchDefenseMatchGrowth">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group skill-form-group">
+                            <label>技能</label>
+                            <div id="yuanshenSearchSkills" class="skill-picker"></div>
+                            <div id="yuanshenSearchSkillCount" class="field-hint">已选择 0 个技能</div>
+                        </div>
+                        <div class="form-group skill-form-group">
+                            <label>特技</label>
+                            <div id="yuanshenSearchSpecials" class="skill-picker"></div>
+                            <div id="yuanshenSearchSpecialCount" class="field-hint">已选择 0 个特技</div>
+                        </div>
+                    </div>
+                    <h3 class="subsection-title">附加属性（可选）</h3>
+                    <div id="yuanshenSearchExtraAttrs" class="equipment-extra-attrs"></div>
+                    <div class="btn-group compact equipment-extra-actions">
+                        <button type="button" id="yuanshenSearchExtraAttrRow" class="btn-secondary">添加附加属性</button>
+                        <button type="button" id="saveYuanshenSearchExtraOptions" class="btn-secondary">保存当前附加属性选项</button>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">查询</button>
+                    </div>
+                </form>
+                <div id="yuanshenSearchLoading" class="loading">查询中</div>
+                <div id="yuanshenSearchResult" class="result-container">
+                    <div class="empty-state">输入条件开始查询</div>
+                </div>
+            </div>
+        </div><!-- end pageYuanshen -->
+
+        <div id="pageLingpo" class="page">
+            <div class="card">
+                <h2>📝 录入灵魄价格</h2>
+                <form id="lingpoAddForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>类型</label>
+                            <select id="lingpoAddType" required>
+                                <option value="">选择类型</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>名称</label>
+                            <select id="lingpoAddName" required>
+                                <option value="">选择或输入名称</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>颜色等级</label>
+                            <select id="lingpoAddColor" required>
+                                <option value="">选择颜色</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>等级</label>
+                            <select id="lingpoAddLevel" required>
+                                <option value="">选择等级</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>进阶</label>
+                            <select id="lingpoAddAdvanced" required>
+                                <option value="">选择进阶</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>开灵</label>
+                            <select id="lingpoAddOpened" required>
+                                <option value="">选择开灵</option>
+                                <option value="1">是</option>
+                                <option value="0">否</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>价格</label>
+                            <input type="text" id="lingpoAddPrice" placeholder="输入价格" inputmode="numeric" maxlength="11" required>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">录入价格</button>
+                    </div>
+                </form>
+                <div id="lingpoAddMessage" class="message"></div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 查询灵魄价格</h2>
+                <form id="lingpoSearchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>类型</label>
+                            <select id="lingpoSearchType">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>名称</label>
+                            <select id="lingpoSearchName">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>颜色等级</label>
+                            <select id="lingpoSearchColor">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>等级</label>
+                            <select id="lingpoSearchLevel">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>进阶</label>
+                            <select id="lingpoSearchAdvanced">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>开灵</label>
+                            <select id="lingpoSearchOpened">
+                                <option value="">全部</option>
+                                <option value="1">是</option>
+                                <option value="0">否</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">查询</button>
+                    </div>
+                </form>
+                <div id="lingpoSearchLoading" class="loading">查询中</div>
+                <div id="lingpoSearchResult" class="result-container">
+                    <div class="empty-state">输入条件开始查询</div>
+                </div>
+            </div>
+        </div><!-- end pageLingpo -->
+
+        <div id="pageAoyi" class="page">
+            <div class="card">
+                <h2>📝 录入奥义价格</h2>
+                <div class="equipment-ocr-panel" id="aoyiOcrPanel">
+                    <div class="equipment-ocr-header">
+                        <div>
+                            <strong>截图识别导入</strong>
+                            <span>上传或粘贴奥义详情截图，确认后填入下方表单</span>
+                        </div>
+                        <div class="btn-group compact">
+                            <label class="inline-check">
+                                <input type="checkbox" id="aoyiOcrRecognizeSkills" checked>
+                                识别技能
+                            </label>
+                            <label class="btn-secondary file-button" for="aoyiOcrImage">选择图片</label>
+                            <input type="file" id="aoyiOcrImage" accept="image/*" hidden>
+                            <button type="button" id="aoyiOcrRun" class="btn-primary">识别截图</button>
+                        </div>
+                    </div>
+                    <div class="equipment-ocr-body">
+                        <div class="equipment-ocr-preview">
+                            <img id="aoyiOcrPreview" alt="">
+                            <div id="aoyiOcrPlaceholder">可直接在奥义页面粘贴截图</div>
+                        </div>
+                        <div class="equipment-ocr-result">
+                            <div id="aoyiOcrFields" class="equipment-ocr-fields"></div>
+                            <textarea id="aoyiOcrRawText" readonly placeholder="识别原文会显示在这里"></textarea>
+                            <div class="btn-group compact">
+                                <button type="button" id="aoyiOcrApply" class="btn-secondary" disabled>确认填入表单</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="aoyiOcrMessage" class="message"></div>
+                </div>
+                <form id="aoyiAddForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>奥义名称</label>
+                            <select id="aoyiAddName" required>
+                                <option value="">选择或输入奥义名称</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>奥义天赋点</label>
+                            <input type="number" id="aoyiAddTalentPoints" min="0" max="69" placeholder="0-69" required>
+                        </div>
+                        <div class="form-group">
+                            <label>物伤 (%)</label>
+                            <input type="number" id="aoyiAddPhysicalDamage" min="0" max="40" step="0.01" placeholder="0-40">
+                        </div>
+                        <div class="form-group">
+                            <label>法伤 (%)</label>
+                            <input type="number" id="aoyiAddMagicDamage" min="0" max="40" step="0.01" placeholder="0-40">
+                        </div>
+                        <div class="form-group">
+                            <label>物防 (%)</label>
+                            <input type="number" id="aoyiAddPhysicalDefense" min="0" max="40" step="0.01" placeholder="0-40">
+                        </div>
+                        <div class="form-group">
+                            <label>法防 (%)</label>
+                            <input type="number" id="aoyiAddMagicDefense" min="0" max="40" step="0.01" placeholder="0-40">
+                        </div>
+                        <div class="form-group">
+                            <label>价格</label>
+                            <input type="text" id="aoyiAddPrice" placeholder="输入价格" inputmode="numeric" maxlength="11" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group skill-form-group">
+                            <label>奥义技能 (至少1个，最多15个)</label>
+                            <div id="aoyiAddSkills" class="skill-picker"></div>
+                            <div id="aoyiAddSkillCount" class="field-hint">已选择 0/15</div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">录入价格</button>
+                    </div>
+                </form>
+                <div id="aoyiAddMessage" class="message"></div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 查询奥义价格</h2>
+                <form id="aoyiSearchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>奥义名称</label>
+                            <select id="aoyiSearchName">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>奥义天赋点</label>
+                            <input type="number" id="aoyiSearchTalentPoints" min="0" max="69" placeholder="0-69">
+                        </div>
+                        <div class="form-group">
+                            <label>物伤 (%)</label>
+                            <input type="number" id="aoyiSearchPhysicalDamage" min="0" max="40" step="0.01" placeholder="0-40">
+                        </div>
+                        <div class="form-group">
+                            <label>法伤 (%)</label>
+                            <input type="number" id="aoyiSearchMagicDamage" min="0" max="40" step="0.01" placeholder="0-40">
+                        </div>
+                        <div class="form-group">
+                            <label>物防 (%)</label>
+                            <input type="number" id="aoyiSearchPhysicalDefense" min="0" max="40" step="0.01" placeholder="0-40">
+                        </div>
+                        <div class="form-group">
+                            <label>法防 (%)</label>
+                            <input type="number" id="aoyiSearchMagicDefense" min="0" max="40" step="0.01" placeholder="0-40">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group skill-form-group">
+                            <label>奥义技能</label>
+                            <div id="aoyiSearchSkills" class="skill-picker"></div>
+                            <div id="aoyiSearchSkillCount" class="field-hint">已选择 0 个技能</div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">查询</button>
+                    </div>
+                </form>
+                <div id="aoyiSearchLoading" class="loading">查询中</div>
+                <div id="aoyiSearchResult" class="result-container">
+                    <div class="empty-state">输入条件开始查询</div>
+                </div>
+            </div>
+        </div><!-- end pageAoyi -->
+
+        <div id="pageLingshou" class="page">
+            <div class="card">
+                <h2>📝 录入灵兽价格</h2>
+                <form id="lingshouAddForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>类型</label>
+                            <select id="lingshouAddType" required>
+                                <option value="">选择类型</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>品级</label>
+                            <select id="lingshouAddGrade" required>
+                                <option value="">选择品级</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>灵兽名称</label>
+                            <select id="lingshouAddName" required>
+                                <option value="">选择或输入名称</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>灵兽等级</label>
+                            <input type="text" id="lingshouAddLevel" placeholder="输入等级" inputmode="numeric" maxlength="3">
+                        </div>
+                        <div class="form-group">
+                            <label>变异效果</label>
+                            <select id="lingshouAddMutation">
+                                <option value="">选择变异效果</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能1</label>
+                            <select id="lingshouAddSkill1">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能1等级</label>
+                            <select id="lingshouAddSkillLevel1">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能2</label>
+                            <select id="lingshouAddSkill2">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能2等级</label>
+                            <select id="lingshouAddSkillLevel2">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能3</label>
+                            <select id="lingshouAddSkill3">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能3等级</label>
+                            <select id="lingshouAddSkillLevel3">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能4</label>
+                            <select id="lingshouAddSkill4">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能4等级</label>
+                            <select id="lingshouAddSkillLevel4">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>价格</label>
+                            <input type="text" id="lingshouAddPrice" placeholder="输入价格" inputmode="numeric" maxlength="11" required>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">录入价格</button>
+                    </div>
+                </form>
+                <div id="lingshouAddMessage" class="message"></div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 查询灵兽价格</h2>
+                <form id="lingshouSearchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>类型</label>
+                            <select id="lingshouSearchType">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>品级</label>
+                            <select id="lingshouSearchGrade">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>灵兽名称</label>
+                            <select id="lingshouSearchName">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>灵兽等级</label>
+                            <input type="text" id="lingshouSearchLevel" placeholder="输入等级" inputmode="numeric" maxlength="3">
+                        </div>
+                        <div class="form-group">
+                            <label>变异效果</label>
+                            <select id="lingshouSearchMutation">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能1</label>
+                            <select id="lingshouSearchSkill1">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能1等级</label>
+                            <select id="lingshouSearchSkillLevel1">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能2</label>
+                            <select id="lingshouSearchSkill2">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能2等级</label>
+                            <select id="lingshouSearchSkillLevel2">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能3</label>
+                            <select id="lingshouSearchSkill3">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能3等级</label>
+                            <select id="lingshouSearchSkillLevel3">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能4</label>
+                            <select id="lingshouSearchSkill4">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>技能4等级</label>
+                            <select id="lingshouSearchSkillLevel4">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">查询</button>
+                    </div>
+                </form>
+                <div id="lingshouSearchLoading" class="loading">查询中</div>
+                <div id="lingshouSearchResult" class="result-container">
+                    <div class="empty-state">输入条件开始查询</div>
+                </div>
+            </div>
+        </div><!-- end pageLingshou -->
+
+        <div id="pageLingzhu" class="page">
+            <div class="card">
+                <h2>📝 录入灵珠价格</h2>
+                <form id="lingzhuAddForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <select id="lingzhuAddName" required>
+                                <option value="">选择或输入名称</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>颜色</label>
+                            <select id="lingzhuAddColor">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>类型</label>
+                            <select id="lingzhuAddType">
+                                <option value="">不选择</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <input type="text" id="lingzhuAddDescription" placeholder="输入属性描述" required>
+                        </div>
+                        <div class="form-group">
+                            <label>价格</label>
+                            <input type="text" id="lingzhuAddPrice" placeholder="输入价格" inputmode="numeric" maxlength="11" required>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">录入价格</button>
+                    </div>
+                </form>
+                <div id="lingzhuAddMessage" class="message"></div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 查询灵珠价格</h2>
+                <form id="lingzhuSearchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <select id="lingzhuSearchName">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>颜色</label>
+                            <select id="lingzhuSearchColor">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>类型</label>
+                            <select id="lingzhuSearchType">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <input type="text" id="lingzhuSearchDescription" placeholder="输入描述关键词">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">查询</button>
+                    </div>
+                </form>
+                <div id="lingzhuSearchLoading" class="loading">查询中</div>
+                <div id="lingzhuSearchResult" class="result-container">
+                    <div class="empty-state">输入条件开始查询</div>
+                </div>
+            </div>
+        </div><!-- end pageLingzhu -->
+
+        <div id="pageOtherItems" class="page">
+            <div class="card">
+                <h2>📝 录入物品价格</h2>
+                <form id="otherItemAddForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <select id="otherItemAddName" required>
+                                <option value="">选择或输入名称</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <input type="text" id="otherItemAddDescription" placeholder="输入描述" required>
+                        </div>
+                        <div class="form-group">
+                            <label>价格</label>
+                            <input type="text" id="otherItemAddPrice" placeholder="输入价格" inputmode="numeric" maxlength="11" required>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">录入价格</button>
+                    </div>
+                </form>
+                <div id="otherItemAddMessage" class="message"></div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 查询物品价格</h2>
+                <form id="otherItemSearchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>名称</label>
+                            <select id="otherItemSearchName">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>描述</label>
+                            <input type="text" id="otherItemSearchDescription" placeholder="输入描述关键词">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">查询</button>
+                    </div>
+                </form>
+                <div id="otherItemSearchLoading" class="loading">查询中</div>
+                <div id="otherItemSearchResult" class="result-container">
+                    <div class="empty-state">输入条件开始查询</div>
+                </div>
+            </div>
+        </div><!-- end pageOtherItems -->
+
+        <div id="pagePartners" class="page">
+            <div class="card">
+                <h2>录入子女成本</h2>
+                <form id="partnerAddForm">
+                    <div class="partner-section">
+                        <h3>等级成本</h3>
+                        <div class="partner-level-cost-row">
+                            <div class="form-group">
+                                <label>当前等级</label>
+                                <input type="number" id="partnerLevelStart" min="1" max="154" placeholder="默认 1">
+                            </div>
+                            <div class="form-group">
+                                <label>目标等级</label>
+                                <input type="number" id="partnerLevelTarget" min="2" max="155" placeholder="例如 3">
+                            </div>
+                            <div class="form-group">
+                                <label>经验道具</label>
+                                <select id="partnerLevelItem">
+                                    <option value="">选择经验道具</option>
+                                    <option value="彩虹糖">彩虹糖</option>
+                                    <option value="棉花糖">棉花糖</option>
+                                    <option value="波板糖">波板糖</option>
+                                    <option value="甜甜圈">甜甜圈</option>
+                                    <option value="儿童蛋糕">儿童蛋糕</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>经验道具单价</label>
+                                <input type="text" id="partnerLevelItemPrice" placeholder="输入单个道具价格" inputmode="numeric" maxlength="11">
+                            </div>
+                            <div class="form-group">
+                                <label>所需经验道具数量</label>
+                                <input type="text" id="partnerLevelItemCount" placeholder="自动计算" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>等级成本</label>
+                                <input type="text" id="partnerAddLevelCost" placeholder="自动计算，也可手动调整" inputmode="numeric" maxlength="11">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="partner-section">
+                        <h3>洗髓成本</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>洗髓范围</label>
+                                <select id="partnerMarrowRange">
+                                    <option value="">选择洗髓范围</option>
+                                    <option value="0">8000~50000</option>
+                                    <option value="10">10000~50000</option>
+                                    <option value="20">12000~50000</option>
+                                    <option value="40">14000~50000</option>
+                                    <option value="60">16000~50000</option>
+                                    <option value="80">18000~50000</option>
+                                    <option value="100">20000~50000</option>
+                                    <option value="120">22000~50000</option>
+                                    <option value="150">24000~50000</option>
+                                    <option value="180">26000~50000</option>
+                                    <option value="210">28000~50000</option>
+                                    <option value="240">30000~50000</option>
+                                    <option value="270">32000~50000</option>
+                                    <option value="300">34000~50000</option>
+                                    <option value="330">36000~50000</option>
+                                    <option value="360">38000~50000</option>
+                                    <option value="400">40000~50000</option>
+                                    <option value="450">42000~50000</option>
+                                    <option value="500">44000~50000</option>
+                                    <option value="550">46000~50000</option>
+                                    <option value="600">48000~50000</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>洗髓丹单价</label>
+                                <input type="text" id="partnerMarrowPillPrice" placeholder="输入洗髓丹价格" inputmode="numeric" maxlength="11">
+                            </div>
+                            <div class="form-group">
+                                <label>所需洗髓次数</label>
+                                <input type="text" id="partnerMarrowCount" placeholder="自动计算" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>洗髓成本</label>
+                                <input type="text" id="partnerAddMarrowCost" placeholder="自动计算，也可手动调整" inputmode="numeric" maxlength="11">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="partner-section">
+                        <div class="partner-section-header">
+                            <h3>主动技能成本</h3>
+                        </div>
+                        <div id="partnerActiveSkillRows"></div>
+                        <div class="btn-group">
+                            <button type="button" class="btn-secondary" onclick="addPartnerActiveSkillRow()">+ 添加主动技能</button>
+                        </div>
+                    </div>
+
+                    <div class="partner-section">
+                        <div class="partner-section-header">
+                            <h3>被动技能成本</h3>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>香墨单价</label>
+                                <input type="text" id="partnerInkPrice" placeholder="输入香墨价格" inputmode="numeric" maxlength="11">
+                            </div>
+                            <div class="form-group">
+                                <label>精制香墨单价</label>
+                                <input type="text" id="partnerFineInkPrice" placeholder="输入精制香墨价格" inputmode="numeric" maxlength="11">
+                            </div>
+                            <div class="form-group">
+                                <label>童子技击术单价</label>
+                                <input type="text" id="partnerTechniquePrice" placeholder="输入童子技击术价格" inputmode="numeric" maxlength="11">
+                            </div>
+                        </div>
+                        <div id="partnerPassiveSkillRows"></div>
+                        <div class="btn-group">
+                            <button type="button" class="btn-secondary" onclick="addPartnerPassiveSkillRow()">+ 添加被动技能</button>
+                        </div>
+                    </div>
+
+                    <div class="partner-section">
+                        <div class="partner-summary-row">
+                            <div class="form-group">
+                                <label>等级成本</label>
+                                <input type="text" id="partnerSummaryLevelCost" placeholder="自动同步" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>洗髓成本</label>
+                                <input type="text" id="partnerSummaryMarrowCost" placeholder="自动同步" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>主动技能成本</label>
+                                <input type="text" id="partnerAddActiveSkillCost" placeholder="自动汇总" inputmode="numeric" maxlength="11">
+                            </div>
+                            <input type="hidden" id="partnerAddPassiveSkillCost">
+                            <div class="form-group">
+                                <label>被动开课成本</label>
+                                <input type="text" id="partnerPassiveOpenCost" placeholder="自动汇总" inputmode="numeric" maxlength="11" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>被动上课成本</label>
+                                <input type="text" id="partnerPassiveClassCost" placeholder="自动汇总" inputmode="numeric" maxlength="11" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>总成本</label>
+                                <input type="text" id="partnerAddTotalCost" placeholder="自动合计" inputmode="numeric" maxlength="11" required>
+                            </div>
+                            <div class="form-group">
+                                <label>折扣</label>
+                                <input type="text" id="partnerDiscount" placeholder="例如 7.5">
+                            </div>
+                            <div class="form-group">
+                                <label>折扣价</label>
+                                <input type="text" id="partnerDiscountedTotalCost" placeholder="自动计算" readonly>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                        <div class="form-group">
+                            <label>备注</label>
+                            <input type="text" id="partnerAddNote" placeholder="输入计算说明或版本备注">
+                        </div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">记录成本</button>
+                    </div>
+                </form>
+                <div id="partnerAddMessage" class="message"></div>
+            </div>
+
+            <div class="card">
+                <h2>查询子女成本</h2>
+                <form id="partnerSearchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>备注关键词</label>
+                            <input type="text" id="partnerSearchKeyword" placeholder="输入备注关键词">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">查询</button>
+                    </div>
+                </form>
+                <div id="partnerSearchMessage" class="message"></div>
+                <div id="partnerSearchLoading" class="loading">查询中</div>
+                <div id="partnerSearchResult" class="result-container">
+                    <div class="empty-state">输入条件开始查询</div>
+                </div>
+            </div>
+        </div><!-- end pagePartners -->
+
+        <div id="pagePurchases" class="page">
+            <div class="card">
+                <h2>🛒 已购买记录</h2>
+                <form id="purchaseSearchForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>来源系统</label>
+                            <select id="purchaseSearchModule">
+                                <option value="">全部</option>
+                                <option value="equipment">装备</option>
+                                <option value="yuanshen">元神</option>
+                                <option value="lingpo">灵魄</option>
+                                <option value="aoyi">奥义</option>
+                                <option value="lingshou">灵兽</option>
+                                <option value="lingzhu">灵珠</option>
+                                <option value="other_items">物品</option>
+                                <option value="partners">子女</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>名称</label>
+                            <input type="text" id="purchaseSearchName" placeholder="输入名称关键词">
+                        </div>
+                        <div class="form-group">
+                            <label>摘要/备注</label>
+                            <input type="text" id="purchaseSearchKeyword" placeholder="输入关键词">
+                        </div>
+                        <div class="form-group">
+                            <label>购买日期</label>
+                            <input type="date" id="purchaseSearchDate">
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn-primary">查询</button>
+                        <button type="button" id="deletePurchasesByDateButton" class="btn-danger">删除当前日期记录</button>
+                    </div>
+                </form>
+                <div id="purchaseSearchMessage" class="message"></div>
+                <div id="purchaseSearchLoading" class="loading">查询中</div>
+                <div id="purchaseSearchResult" class="result-container">
+                    <div class="empty-state">从各系统查询结果点击“已购买”，或在这里查询已有购买记录</div>
+                </div>
+            </div>
+        </div><!-- end pagePurchases -->
+
+        <div id="pageOptions" class="page">
+            <div class="card">
+                <h2>后台</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>模块</label>
+                        <select id="optionAdminModule">
+                            <option value="">全部</option>
+                            <option value="equipment">装备</option>
+                            <option value="yuanshen">元神</option>
+                            <option value="lingpo">灵魄</option>
+                            <option value="aoyi">奥义</option>
+                            <option value="lingshou">灵兽</option>
+                            <option value="lingzhu">灵珠</option>
+                            <option value="other_items">物品</option>
+                            <option value="partners">子女</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn-primary" onclick="loadOptionAdmin()">刷新</button>
+                </div>
+                <div id="optionAdminMessage" class="message"></div>
+                <div id="optionAdminResult" class="result-container">
+                    <div class="empty-state">用户新增的下拉选项会显示在这里</div>
+                </div>
+            </div>
+        </div><!-- end pageOptions -->
+
+    </div>
+
+    <script src="/static/js/common.js?v=20260624-demo-fixes"></script>
+    <script src="/static/js/equipment.js?v=20260624-demo-fixes"></script>
+    <script src="/static/js/yuanshen.js?v=20260624-demo-fixes"></script>
+    <script src="/static/js/lingpo.js?v=20260624-demo-fixes"></script>
+    <script src="/static/js/aoyi.js?v=20260624-demo-fixes"></script>
+    <script src="/static/js/lingshou.js?v=20260624-demo-fixes"></script>
+    <script src="/static/js/lingzhu.js?v=20260624-demo-lingzhu-direct"></script>
+    <script src="/static/js/other-items.js?v=20260624-demo-fixes"></script>
+    <script src="/static/js/partners.js?v=20260623-yuanshen-field-options"></script>
+    <script src="/static/js/purchases.js?v=20260624-demo-fixes"></script>
+    <script src="/static/js/options-admin.js?v=20260624-demo-fixes"></script>
+</body>
+</html>
