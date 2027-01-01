@@ -8,6 +8,14 @@ Record QQ Sanguo listings, compare prices by item attributes and keep a separate
 - **Screenshots** — Run local OCR on equipment, Yuanshen and Aoyi screenshots. Review the extracted fields before filling and saving the form.
 - **Management** — Track child development costs under 子女, review purchases under 已购买 and maintain dropdown values under 后台.
 
+## Example · Import a Yuanshen screenshot
+
+Paste a game screenshot into the 元神 tab and click 识别截图. Compare the original on the left with the growth values, skills and special abilities on the right.
+
+![Yuanshen screenshot alongside extracted stats, skill similarity scores and a warning about an out-of-range value](docs/images/yuanshen-ocr.png)
+
+The app flags **809.000** for 防御配合成长 because it falls outside the known range. The original shows **3.08**. Click 确认填入表单 to fill the form, then correct the value before saving. The CNN test mode shown here requires a separate [skill recognition model](experiments/yuanshen_cnn/README.md).
+
 ## Run locally
 
 Install Git and 64-bit Python 3.10. Internet access is required for the initial installation. FastAPI serves both the API and the plain HTML, CSS and JavaScript interface. No Node.js build or separate database server is required.
@@ -19,7 +27,7 @@ git clone https://github.com/zhangfayi/qqsg_record.git
 cd qqsg_record
 ```
 
-Alternatively, download a ZIP from the [GitHub repository](https://github.com/zhangfayi/qqsg_record), extract it and open a terminal in the directory containing `requirements.txt`. Private repositories require an account with access.
+Alternatively, download a ZIP from the [GitHub repository](https://github.com/zhangfayi/qqsg_record), extract it and open a terminal in the directory containing `requirements.txt`.
 
 ### 2. Create and activate a virtual environment
 
@@ -57,7 +65,7 @@ Press Ctrl+C to stop. Next time, activate the existing environment from the proj
 
 ## Optional assets and imports
 
-The repository excludes personal records, downloaded listings, catalogs, screenshots, icon templates and trained weights. Manual entry and search work without them.
+The repository excludes personal records, downloaded listings, catalogs, training screenshots, icon templates and trained weights. Manual entry and search work without them.
 
 | Feature | Local setup |
 | --- | --- |

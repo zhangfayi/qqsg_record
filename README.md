@@ -8,6 +8,14 @@
 - **截图录入**　装备、元神和奥义支持本地 OCR。识别后先核对字段，再填入表单并保存。
 - **记录管理**　在「子女」页记录培养信息和成本，在「已购买」页查询购买记录，在「后台」维护下拉选项。
 
+## 示例：从截图录入元神
+
+在「元神」页粘贴游戏截图，点击「识别截图」。左侧保留原图，右侧列出识别出的成长值、技能和特技，方便逐项对照。
+
+![元神识别预览，左侧为游戏原图，右侧显示成长值、技能相似度和异常提示](docs/images/yuanshen-ocr.png)
+
+图中「防御配合成长」被识别为 **809.000**，超出了已知范围。对照原图可见该项为 **3.08**。点击「确认填入表单」后，记得修正再保存。图中的「CNN测试」模式需要另行准备[技能模型](experiments/yuanshen_cnn/README.md)。
+
 ## 在本机运行
 
 准备 Git 和 64 位 Python 3.10，首次安装需要联网。FastAPI 同时提供接口和原生 HTML、CSS、JavaScript 页面，无需 Node.js 或独立数据库服务。
@@ -19,7 +27,7 @@ git clone https://github.com/zhangfayi/qqsg_record.git
 cd qqsg_record
 ```
 
-也可以从 [GitHub 仓库](https://github.com/zhangfayi/qqsg_record) 下载 ZIP，解压后进入含有 `requirements.txt` 的目录。私有仓库需要有访问权限的 GitHub 账号。
+也可以从 [GitHub 仓库](https://github.com/zhangfayi/qqsg_record) 下载 ZIP，解压后进入含有 `requirements.txt` 的目录。
 
 ### 2. 创建并激活虚拟环境
 
@@ -57,7 +65,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 ## 可选资源与导入
 
-仓库不附带个人记录、抓取结果、装备目录、截图、图标模板或训练产物。手动记录和查询无需额外资源。
+仓库不附带个人记录、抓取结果、装备目录、训练截图、图标模板或训练产物。手动记录和查询无需额外资源。
 
 | 功能 | 本地准备 |
 | --- | --- |
