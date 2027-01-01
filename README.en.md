@@ -14,7 +14,7 @@ Paste a game screenshot into the 元神 tab and click 识别截图. Compare the 
 
 ![Yuanshen screenshot alongside extracted stats, skill similarity scores and a warning about an out-of-range value](docs/images/yuanshen-ocr.png)
 
-The app flags **809.000** for 防御配合成长 because it falls outside the known range. The original shows **3.08**. Click 确认填入表单 to fill the form, then correct the value before saving. The CNN test mode shown here requires a separate [skill recognition model](experiments/yuanshen_cnn/README.md).
+The app flags **809.000** for 防御配合成长 because it falls outside the known range. The original shows **3.08**. Click 确认填入表单 to fill the form, then correct the value before saving. The CNN test mode shown here uses the bundled [Yuanshen skill model](experiments/yuanshen_cnn/out/).
 
 ## Run locally
 
@@ -65,12 +65,15 @@ Press Ctrl+C to stop. Next time, activate the existing environment from the proj
 
 ## Optional assets and imports
 
-The repository excludes personal records, downloaded listings, catalogs, training screenshots, icon templates and trained weights. Manual entry and search work without them.
+The repository includes pretrained skill classifiers for [Yuanshen](experiments/yuanshen_cnn/out/) (32 classes) and [Aoyi](experiments/aoyi_cnn/out/) (39 classes). Keep each model’s `.onnx`, `.onnx.data` and `.onnx.labels.json` files together. No retraining is required.
+
+The repository excludes personal records, downloaded listings, catalogs, training screenshots and icon templates. Manual entry and search work without them.
 
 | Feature | Local setup |
 | --- | --- |
 | Equipment matching | The filename in `./ equipment.json` starts with a space. Supply a JSON array of objects with `name`, `level`, `job` and `part`. The catalog endpoint also reads equipment already in the database. |
-| Skill icons | Add templates under `picture/技能/`, `picture/特技/` and `picture/奥义技能/`. Check or enter skills manually when assets are missing. |
+| Yuanshen | Select CNN测试 to use the bundled skill model. Template mode requires `picture/技能/`. Both modes require `picture/特技/` for special abilities. |
+| Aoyi | Add PNG icon templates under `picture/奥义技能/`. The app skips skill recognition unless it finds a readable template before loading the bundled model. |
 | Optional CNN training | See the [Yuanshen](experiments/yuanshen_cnn/README.md) and [Aoyi](experiments/aoyi_cnn/README.md) guides in Chinese. Keep models and labels together in each experiment’s `out/` directory. |
 
 The [import scripts](scripts/) process existing decoded files. Start the app once to initialize tables, stop it and back up the database. Put compatible files in `decoded_results/`. Preview a Yuanshen import with the following commands.
